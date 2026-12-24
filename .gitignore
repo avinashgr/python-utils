@@ -1,5 +1,6 @@
 **/work/
 **/config.ini
+!photo_enhancer/config.ini
 **/.venv/
 **/venv/
 **/__pycache__/
