@@ -45,93 +45,104 @@ def load_settings():
     return settings
 
 
-def enhance_photo(input_file, output_file, settings):
-    try:
-        with Image.open(input_file) as original:
+def save_settings(settings):
+    config_values = {
+        "autocontrast_cutoff": settings["autocontrast_cutoff"],
+        "color_saturation": settings["color_saturation"] * 100,
+        "contrast": settings["contrast"] * 100,
+        "brightness": settings["brightness"] * 100,
+        "sharpness": settings["sharpness"] * 100,
+        "jpeg_quality": settings["jpeg_quality"],
+    }
+    config_text = (
+        "[enhancement]\n"
+        "# Percent of pixels clipped at each end by automatic contrast (0 to 100).\n"
+        f"autocontrast_cutoff = {config_values['autocontrast_cutoff']:g}\n\n"
+        "# Enhancement amounts are percentages; 100 means no change.\n"
+        f"color_saturation = {config_values['color_saturation']:g}\n"
+        f"contrast = {config_values['contrast']:g}\n"
+        f"brightness = {config_values['brightness']:g}\n"
+        f"sharpness = {config_values['sharpness']:g}\n\n"
+        "# JPEG and WebP output quality (1 to 100).\n"
+        f"jpeg_quality = {config_values['jpeg_quality']}\n"
+    )
+    CONFIG_FILE.write_text(config_text, encoding="utf-8")
 
-            # Preserve metadata
-            exif = original.info.get("exif")
-            icc = original.info.get("icc_profile")
 
-            # Correct image orientation
-            image = ImageOps.exif_transpose(original)
+def enhance_image(original, settings):
+    image = ImageOps.exif_transpose(original)
 
-            # Preserve transparency
-            alpha = None
-            if "A" in image.getbands():
-                alpha = image.getchannel("A")
+    alpha = None
+    if "A" in image.getbands():
+        alpha = image.getchannel("A")
 
-            # Convert image to RGB for processing
+    image = image.convert("RGB")
+    image = ImageOps.autocontrast(
+        image,
+        cutoff=settings["autocontrast_cutoff"]
+    )
+    image = ImageEnhance.Color(image).enhance(settings["color_saturation"])
+    image = ImageEnhance.Contrast(image).enhance(settings["contrast"])
+    image = ImageEnhance.Brightness(image).enhance(settings["brightness"])
+    image = ImageEnhance.Sharpness(image).enhance(settings["sharpness"])
+
+    if alpha is not None:
+        image.putalpha(alpha)
+
+    return image
+
+
+def save_enhanced_photo(input_file, output_file, settings):
+    with Image.open(input_file) as original:
+        exif = original.info.get("exif")
+        icc = original.info.get("icc_profile")
+        image = enhance_image(original, settings)
+
+        extension = input_file.suffix.lower()
+
+        if extension in {".jpg", ".jpeg"}:
             image = image.convert("RGB")
-
-            # Automatic contrast adjustment
-            image = ImageOps.autocontrast(
-                image,
-                cutoff=settings["autocontrast_cutoff"]
+            image.save(
+                output_file,
+                "JPEG",
+                quality=settings["jpeg_quality"],
+                optimize=True,
+                exif=exif,
+                icc_profile=icc
+            )
+        elif extension == ".png":
+            image.save(
+                output_file,
+                "PNG",
+                optimize=True,
+                exif=exif,
+                icc_profile=icc
+            )
+        elif extension == ".webp":
+            image.save(
+                output_file,
+                "WEBP",
+                quality=settings["jpeg_quality"],
+                exif=exif,
+                icc_profile=icc
+            )
+        else:
+            image.save(
+                output_file,
+                exif=exif,
+                icc_profile=icc
             )
 
-            # Improve color
-            image = ImageEnhance.Color(image).enhance(settings["color_saturation"])
 
-            # Improve contrast
-            image = ImageEnhance.Contrast(image).enhance(settings["contrast"])
-
-            # Adjust brightness slightly
-            image = ImageEnhance.Brightness(image).enhance(settings["brightness"])
-
-            # Improve sharpness
-            image = ImageEnhance.Sharpness(image).enhance(settings["sharpness"])
-
-            # Restore transparency if present
-            if alpha is not None:
-                image.putalpha(alpha)
-
-            # Preserve original image format
-            extension = input_file.suffix.lower()
-
-            if extension in [".jpg", ".jpeg"]:
-                image = image.convert("RGB")
-                image.save(
-                    output_file,
-                    "JPEG",
-                    quality=settings["jpeg_quality"],
-                    optimize=True,
-                    exif=exif,
-                    icc_profile=icc
-                )
-
-            elif extension == ".png":
-                image.save(
-                    output_file,
-                    "PNG",
-                    optimize=True,
-                    exif=exif,
-                    icc_profile=icc
-                )
-
-            elif extension == ".webp":
-                image.save(
-                    output_file,
-                    "WEBP",
-                    quality=settings["jpeg_quality"],
-                    exif=exif,
-                    icc_profile=icc
-                )
-
-            else:
-                image.save(
-                    output_file,
-                    exif=exif,
-                    icc_profile=icc
-                )
-
-            print(f"Enhanced: {input_file.name}")
-
-            return True
-
+def enhance_photo(input_file, output_file, settings):
+    try:
+        save_enhanced_photo(input_file, output_file, settings)
+        print(f"Enhanced: {input_file.name}")
+        return True
     except Exception as error:
         print(f"ERROR: {input_file.name}: {error}")
         return False
+
 
 
 def main():

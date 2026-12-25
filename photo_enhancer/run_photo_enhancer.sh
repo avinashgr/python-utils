@@ -27,14 +27,21 @@ if ! "$PYTHON_BIN" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else
     exit 1
 fi
 
-if [ ! -d "$VENV_DIR" ]; then
-    echo "Creating virtual environment in $VENV_DIR ..."
-    "$PYTHON_BIN" -m venv "$VENV_DIR"
-fi
-
 VENV_PYTHON="$VENV_DIR/bin/python"
 if [ ! -x "$VENV_PYTHON" ]; then
-    echo "Could not find the virtual environment Python at $VENV_PYTHON." >&2
+    echo "Creating virtual environment in $VENV_DIR ..."
+    if ! "$PYTHON_BIN" -m venv "$VENV_DIR"; then
+        echo "Could not create the virtual environment. Check that Python venv support is installed." >&2
+        exit 1
+    fi
+fi
+
+if [ ! -x "$VENV_PYTHON" ]; then
+    VENV_PYTHON="$VENV_DIR/bin/python3"
+fi
+
+if [ ! -x "$VENV_PYTHON" ]; then
+    echo "Python did not create a usable interpreter in $VENV_DIR/bin." >&2
     exit 1
 fi
 

@@ -11,9 +11,9 @@ The program reads its settings from `config.ini` beside `photo_enhancer.py`. The
 | Setting | Config key | Default |
 | --- | --- | ---: |
 | Auto contrast cutoff | `autocontrast_cutoff` | 1% |
-| Color saturation | `color_saturation` | 110% |
+| Color saturation | `color_saturation` | 90% |
 | Contrast | `contrast` | 112% |
-| Brightness | `brightness` | 103% |
+| Brightness | `brightness` | 120% |
 | Sharpness | `sharpness` | 120% |
 | JPEG/WebP quality | `jpeg_quality` | 95 |
 
@@ -25,7 +25,7 @@ The file uses an `[enhancement]` section. Percentage adjustment values use `100`
 - `pip` (included with most Python installations)
 - Photos in one of the supported formats
 
-The only third-party Python dependency is [Pillow](https://python-pillow.org/), the Python Imaging Library fork. No external image-processing executable is required.
+The command-line program uses [Pillow](https://python-pillow.org/), the Python Imaging Library fork. The optional UI also uses [Streamlit](https://streamlit.io/). No external image-processing executable is required.
 
 ## Install
 
@@ -56,6 +56,23 @@ If PowerShell blocks activation, you can use Command Prompt instead:
 ```
 
 ## Run
+
+### Streamlit UI (macOS or Linux)
+
+Run the UI from the project directory:
+
+```bash
+sh ./run_photo_enhancer_ui.sh
+```
+
+The script creates or reuses the `.venv` environment, installs the UI dependencies, and opens the local Streamlit app in your browser. Enter source and destination folder paths in the UI, choose a photo to preview, and adjust enhancement settings in the sidebar. Select **Update preview** to compare the original and enhanced images side by side, or **Enhance all photos** to process the folder. **Save settings as defaults** writes the current controls to `config.ini`. The app processes local files on your machine.
+
+You can also launch it from an activated environment after installing the dependencies:
+
+```bash
+python -m pip install -r requirements-ui.txt
+python -m streamlit run photo_enhancer_ui.py
+```
 
 ### Interactive shell script (macOS or Linux)
 

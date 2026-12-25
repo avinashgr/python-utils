@@ -2,7 +2,8 @@ Project resources and dependencies
 
 Runtime
 - Python 3.9 or newer: https://www.python.org/downloads/
-- Pillow (Python Imaging Library fork), the program's only third-party dependency: https://pillow.readthedocs.io/en/stable/
+- Pillow (Python Imaging Library fork), required for the CLI and UI: https://pillow.readthedocs.io/en/stable/
+- Streamlit, required only for the optional local UI: https://docs.streamlit.io/
 - Pillow installation instructions: https://pillow.readthedocs.io/en/stable/installation.html
 
 Python standard-library modules used by photo_enhancer.py
@@ -13,4 +14,5 @@ Python standard-library modules used by photo_enhancer.py
 
 Configuration
 - config.ini beside photo_enhancer.py stores the enhancement settings and defaults.
-- The project has no requirements.txt or package configuration file. Install Pillow into the virtual environment with: python -m pip install Pillow
+- The CLI has no separate requirements file. Install Pillow into its virtual environment with: python -m pip install Pillow
+- Install the optional UI dependencies with: python -m pip install -r requirements-ui.txt
